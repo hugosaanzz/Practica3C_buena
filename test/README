@@ -1,0 +1,154 @@
+# Práctica 3C: Bluetooth Low Energy (BLE) con ESP32
+
+<div align="center">
+  <img src="https://img.shields.io/badge/ESP32-BLE-blue.svg" alt="ESP32 BLE"/>
+  <img src="https://img.shields.io/badge/PlatformIO-Arduino-orange.svg" alt="PlatformIO"/>
+  <img src="https://img.shields.io/badge/UPC-Microprocessors-red.svg" alt="UPC"/>
+</div>
+
+
+## 📌 Descripción del proyecto
+
+Este proyecto implementa un **servidor BLE (Bluetooth Low Energy)** en un ESP32 para la asignatura de Microprocesadores y Sistemas Digitales de la UPC. El sistema permite:
+
+- **Lectura remota del valor analógico** (ADC) del pin GPIO36 mediante notificaciones automáticas cada 1 segundo.
+- **Control remoto del LED integrado** (GPIO2) mediante comandos de escritura '1' (encender) y '0' (apagar).
+
+El proyecto utiliza el modelo **GATT (Generic Attribute Profile)** y el descriptor **BLE2902 (CCCD)** para gestionar las notificaciones. Está desarrollado en **PlatformIO** con el framework de Arduino.
+
+
+## 📋 Requisitos
+
+### Hardware
+- Placa **ESP32** (cualquier variante con BLE)
+- Cable USB para programación
+- (Opcional) Potenciómetro para probar el ADC
+- (Opcional) LED externo con resistencia 220Ω (el LED integrado en GPIO2 suele ser suficiente)
+
+### Software
+- **PlatformIO** (recomendado) o **Arduino IDE** con el soporte para ESP32 instalado
+- Librerías incluidas en el framework ESP32-Arduino (no requieren instalación adicional):
+  - BLEDevice.h
+  - BLEServer.h
+  - BLEUtils.h
+  - BLE2902.h
+- App móvil: **nRF Connect** (Nordic Semiconductor) disponible en Google Play y App Store
+
+
+## 🚀 Instrucciones de compilación y carga
+
+### Opción 1: PlatformIO (recomendada)
+
+1. **Clona este repositorio:**
+   git clone https://github.com/tu-usuario/practica3C-BLE-ESP32.git
+   cd practica3C-BLE-ESP32
+
+2. **Abre el proyecto en Visual Studio Code** con la extensión PlatformIO instalada.
+
+3. **Compila el código:**
+   - Pulsa Ctrl+Alt+B o ve a PlatformIO > Build.
+
+4. **Sube el código al ESP32:**
+   - Conecta el ESP32 por USB.
+   - Pulsa Ctrl+Alt+U o PlatformIO > Upload.
+
+5. **Abre el Monitor Serie:**
+   - Pulsa el icono del enchufe (Plug) en la barra inferior.
+   - Velocidad: **115200 baudios**.
+   - Verás la salida de depuración.
+
+### Opción 2: Arduino IDE
+
+1. **Instala el soporte para ESP32** en el Arduino IDE (Tools > Board > Boards Manager > buscar "ESP32").
+
+2. **Copia el código** de src/main.cpp en un nuevo sketch.
+
+3. **Selecciona la placa:** Tools > Board > ESP32 Dev Module.
+
+4. **Compila y sube** con el botón Upload.
+
+
+## 🔧 Servicios y características BLE
+
+### Dispositivo BLE
+- **Nombre:** ESP32-BLE-ADC
+
+### Servicio principal
+- **UUID:** 4fafc201-1fb5-459e-8fcc-c5c9c331914b
+
+### Características
+
+| Característica | UUID                                      | Propiedades         | Descripción |
+|----------------|-------------------------------------------|---------------------|-------------|
+| **ADC**        | beb5483e-36e1-4688-b7f5-ea07361b26a8      | READ, NOTIFY        | Valor analógico del pin GPIO36 (0-4095). El ESP32 envía notificaciones cada 1 segundo si el cliente está suscrito. Incluye descriptor BLE2902 para activar las notificaciones. |
+| **LED**        | beb5483f-36e1-4688-b7f5-ea07361b26a8      | WRITE, WRITE_NR     | Control del LED en GPIO2. Escribir '1' (ASCII) lo enciende; escribir '0' lo apaga. |
+
+### Descriptor BLE2902 (CCCD)
+- Asociado a la característica ADC.
+- Permite al cliente (app móvil) suscribirse a las notificaciones escribiendo 0x0001.
+
+
+## 📱 Cómo probar con nRF Connect
+
+1. **Conecta el ESP32** a la alimentación y abre el Monitor Serie para confirmar que el servidor BLE está activo.
+
+2. **Abre nRF Connect** en tu móvil.
+
+3. **Escanea dispositivos BLE:** Pulsa SCAN y busca ESP32-BLE-ADC.
+
+4. **Conéctate** tocando CONNECT.
+
+5. **Explora el servicio:** Expande el servicio con UUID 4fafc201-1fb5-459e-8fcc-c5c9c331914b.
+
+6. **Activa notificaciones del ADC:**
+   - Selecciona la característica ADC (UUID ...26a8 con e).
+   - Mantén pulsado y selecciona Enable Notifications.
+   - Verás valores cada 1 segundo en los logs.
+
+7. **Controla el LED:**
+   - Selecciona la característica LED (UUID ...26a8 con f).
+   - Toca Write (icono de flecha abajo).
+   - En UTF-8 String, escribe 1 y envía → LED se enciende.
+   - Escribe 0 y envía → LED se apaga.
+
+
+## 📁 Estructura del repositorio
+
+practica3C-BLE-ESP32/
+├── src/
+│   └── main.cpp                 # Código fuente del servidor BLE
+├── informe/
+│   └── informe_v1.pdf           # Informe técnico completo
+├── capturas/
+│   ├── terminal_serie.png       # Captura del monitor serie
+│   └── nrf_connect.png          # Captura de nRF Connect
+├── platformio.ini               # Configuración de PlatformIO
+└── README.md                    # Este archivo
+
+
+## 📚 Referencias
+
+- Tutorial BLE ESP32 - Random Nerd Tutorials: https://randomnerdtutorials.com/esp32-bluetooth-low-energy-ble-arduino-ide/
+- Documentacion BLE Espressif: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/bluetooth/
+- App nRF Connect - Nordic Semiconductor: disponible en Google Play y App Store
+- Claude AI (Anthropic): https://claude.ai
+- Practica 3 original - WIFI y Bluetooth Classic (material del curso)
+
+
+## 👨‍🎓 Autor
+
+**Hugo Sanz Lozano**
+Asignatura: Microprocesadores y Sistemas Digitales
+Universitat Politècnica de Catalunya (UPC)
+Curso: 2025-2026
+
+
+## 📄 Informe completo
+
+El informe técnico detallado con el análisis del código, resultados obtenidos y reflexión sobre el uso de IA está disponible en:
+informe/informe_v1.pdf
+
+
+## 📝 Licencia
+
+Este proyecto es de uso académico. Puedes utilizarlo como referencia para tus prácticas, pero no olvides citar las fuentes. 😊
